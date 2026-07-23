@@ -1,0 +1,63 @@
+# =============================================================================
+# EUROPEAN MARKET RADAR CONFIG  (SPEC section 5)
+# =============================================================================
+# Six dimensions scored 0–100, weights configurable. Portugal is the incumbent
+# benchmark; the radar exists to keep testing whether it still deserves that.
+
+version: "2026.1"
+
+# Weights must sum to 1.0 (the loader checks this).
+weights:
+  entry_efficiency:    0.20   # €/m² vs local income; ticket size vs available capital
+  momentum:            0.20   # 3-year price trend, transaction volume direction
+  yield_exit_depth:    0.20   # gross rental yield floor; days-on-market as exit liquidity
+  regulatory_friction: 0.15   # permitting speed, renovation rules, tenant-law rigidity
+  tax_structure_fit:   0.15   # treaty terms w/ CH, withholding, SPV setup+running cost
+  operational_reach:   0.10   # supervision from Geneva: travel time, language, contractors
+
+# Each dimension is scored 0–100 from raw inputs stored per snapshot. The
+# normalisation anchors below map a raw figure onto the 0–100 scale. All are
+# policy calibrations (TO VERIFY / refine as real data accumulates).
+scales:
+  entry_efficiency:
+    # price-to-income ratio (years of local income to buy 1 m²*100 basket proxy)
+    metric: price_income_ratio
+    best: 4.0     # <= scores ~100 (cheap vs income)
+    worst: 12.0   # >= scores ~0
+  momentum:
+    metric: price_cagr_3y
+    best: 0.10    # >= 10% CAGR scores ~100
+    worst: -0.02  # <= -2% scores ~0
+  yield_exit_depth:
+    metric: gross_yield
+    best: 0.07    # >= 7% gross yield scores ~100
+    worst: 0.02   # <= 2% scores ~0
+  regulatory_friction:
+    # 0 (frictionless) .. 100 (very heavy). Higher raw friction => LOWER score.
+    metric: friction_index
+    best: 10      # low friction
+    worst: 90     # high friction
+    invert: true
+  tax_structure_fit:
+    # composite 0..100 fit score (already normalised at input; higher is better)
+    metric: fit_index
+    best: 100
+    worst: 0
+  operational_reach:
+    metric: reach_index      # 0..100, higher = easier to supervise from Geneva
+    best: 100
+    worst: 0
+
+# -----------------------------------------------------------------------------
+# MARKET UNIVERSE  (configurable — rule: market universe must not be hardcoded)
+# Two wildcards included per SPEC; edit freely.
+# -----------------------------------------------------------------------------
+universe:
+  - {country: PT, region: "Setúbal Peninsula", municipality: "Setúbal",  role: primary}
+  - {country: PT, region: "Braga",             municipality: "Braga",    role: secondary}
+  - {country: CH, region: "Vaud",              municipality: "Lausanne", role: strategic}
+  - {country: CH, region: "Geneva",            municipality: "Genève",   role: strategic}
+  - {country: ES, region: "Valencia",          municipality: "Valencia", role: watchlist}
+  - {country: ES, region: "Málaga",            municipality: "Málaga",   role: watchlist}
+  - {country: ES, region: "Wildcard A",        municipality: "TBD",      role: wildcard}
+  - {country: PT, region: "Wildcard B",        municipality: "TBD",      role: wildcard}

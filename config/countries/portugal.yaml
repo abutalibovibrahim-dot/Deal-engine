@@ -1,0 +1,225 @@
+# =============================================================================
+# COUNTRY PROFILE — PORTUGAL
+# =============================================================================
+# Architectural rule #2: everything country-specific lives here, never hardcoded
+# in the engine. Rule #3: no invented numbers — every rate below carries a
+# `verified` flag. Anything `verified: false` is a TO VERIFY value: it is a
+# starting point (statutory published figure or a labelled estimate) that MUST
+# be confirmed with Portuguese counsel / the Geneva fiduciary before any output
+# is trusted. The engine surfaces every unverified line it touches as a warning.
+#
+# Convention for a rate node:
+#   value | rate | amount : the number the engine uses
+#   type              : how the engine applies it (percentage | amount |
+#                       percentage_of_works | progressive_residential)
+#   base              : what a percentage applies to (where ambiguous)
+#   verified          : true only once confirmed with counsel/fiduciary
+#   source            : where the number came from / what to confirm
+# =============================================================================
+
+country: Portugal
+code: PT
+currency: EUR
+
+# -----------------------------------------------------------------------------
+# ACQUISITION COSTS
+# -----------------------------------------------------------------------------
+acquisition:
+
+  # IMT — Imposto Municipal sobre as Transmissões Onerosas de Imóveis.
+  # Progressive on residential (marginal rate per bracket minus a deduction:
+  # IMT = price * marginal_rate - deduction, using the bracket the price falls in).
+  # NOTE FOR COUNSEL: for an Lda. buyer the applicable table may differ from the
+  # own-permanent-residence table, and a flat 6.5% on "outros prédios urbanos"
+  # may apply instead. Confirm which regime governs a company buying-to-resell.
+  imt:
+    type: progressive_residential
+    # Mainland "habitação (secundária/outros)" style brackets. up_to = null means
+    # no upper bound. rate = marginal rate, deduction = parcela a abater.
+    brackets:
+      - {up_to: 104261,   rate: 0.01,   deduction: 0}
+      - {up_to: 142618,   rate: 0.02,   deduction: 1042.61}
+      - {up_to: 194458,   rate: 0.05,   deduction: 5321.15}
+      - {up_to: 324058,   rate: 0.07,   deduction: 9210.31}
+      - {up_to: 648022,   rate: 0.08,   deduction: 12450.89}
+      - {up_to: 1128287,  rate: 0.06,   deduction: 0}          # flat band
+      - {up_to: null,     rate: 0.075,  deduction: 0}          # flat band
+    verified: false
+    source: "TO VERIFY — 2026 IMT residential bracket table AND confirm regime for an Lda. buyer (progressive residential vs flat 6.5% on other urban buildings). Portuguese counsel."
+
+  # Imposto do Selo on the onerous transmission of property.
+  stamp_duty:
+    type: percentage
+    rate: 0.008
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — Imposto do Selo on acquisition (statutory 0.8%). Confirm rate and base with counsel."
+
+  notary_registration:
+    type: amount
+    amount: 1200
+    verified: false
+    source: "TO VERIFY — estimate for notary deed + predial/commercial registration. Confirm actual quote."
+
+  legal_fees:
+    type: percentage
+    rate: 0.01
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — conveyancing legal fees estimate. Confirm engagement terms."
+
+  spv_setup:
+    type: amount
+    amount: 2500
+    verified: false
+    source: "TO VERIFY — one-off Lda. incorporation + setup. Confirm with fiduciary."
+
+  buyer_agency_fee:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: true
+    source: "Policy: buyer-side commission not paid by default in PT (seller pays). Configurable."
+
+# -----------------------------------------------------------------------------
+# RENOVATION COSTS
+# -----------------------------------------------------------------------------
+renovation:
+
+  # Architect / technical fees, applied as a % of works cost. Typically only
+  # relevant when a licensed project is required (structure/façade/use change).
+  architect_fees:
+    type: percentage_of_works
+    rate: 0.07
+    verified: false
+    source: "TO VERIFY — technical/architect fees as share of works. Confirm with project team."
+
+  permit_fees:
+    type: amount
+    amount: 0
+    verified: false
+    source: "TO VERIFY — municipal permit/taxa fees. Zero only if works are permit-exempt (see permits section)."
+
+  # Contingency is a policy choice, not a statutory number — configurable and
+  # deliberately meaningful (not a token 2%).
+  contingency:
+    type: percentage_of_works
+    rate: 0.10
+    verified: true
+    source: "Policy default 10% of works. Configurable per deal."
+
+# -----------------------------------------------------------------------------
+# HOLDING COSTS  (monthly figures are multiplied by cycle length in months)
+# -----------------------------------------------------------------------------
+holding:
+
+  monthly:
+    utilities_insurance_condo:
+      type: amount
+      amount: 150
+      verified: false
+      source: "TO VERIFY — monthly utilities + insurance + condominium during hold. Confirm per property."
+
+    spv_admin:
+      type: amount
+      amount: 200
+      verified: false
+      source: "TO VERIFY — monthly SPV accounting/administration. Confirm with fiduciary."
+
+  # IMI — municipal property tax, annual, pro-rated across the holding period.
+  imi:
+    type: percentage
+    rate: 0.003
+    base: purchase_price            # simplification; strictly IMI is on VPT (tax value)
+    verified: false
+    source: "TO VERIFY — IMI annual rate for target municipality (urban 0.3%–0.45% range) AND base (VPT vs price). Confirm municipality-specific rate."
+
+# -----------------------------------------------------------------------------
+# EXIT COSTS
+# -----------------------------------------------------------------------------
+exit:
+
+  sale_agency_commission:
+    type: percentage
+    rate: 0.05
+    base: gross_sale_price
+    verified: false
+    source: "TO VERIFY — sale-side agency commission (+ VAT?). Confirm standard rate in target market."
+
+  legal_notary_sale:
+    type: amount
+    amount: 1000
+    verified: false
+    source: "TO VERIFY — legal/notary on the sale side. Confirm."
+
+  # Corporate income tax at project (SPV) level, applied to taxable profit.
+  # Model both the base IRC rate and any reduced rate on an initial taxable
+  # profit band, plus municipal derrama.
+  corporate_tax:
+    irc_base_rate: 0.21
+    reduced_rate: 0.17
+    reduced_rate_threshold: 50000      # first band of taxable profit at reduced rate (SME regime)
+    municipal_derrama: 0.015
+    verified: false
+    source: "TO VERIFY — IRC base 21%, SME reduced rate + threshold, and municipal derrama for the SPV's municipality. Confirm all four with fiduciary."
+
+# -----------------------------------------------------------------------------
+# UPSTREAM  (reported separately — NOT part of the project-level return)
+# -----------------------------------------------------------------------------
+upstream:
+
+  dividend_withholding:
+    type: percentage
+    rate: 0.15
+    verified: false
+    source: "TO VERIFY — PT->CH dividend withholding under the double tax treaty (and reduced-rate conditions). Confirm treaty article + procedure."
+
+  swiss_participation_exemption:
+    applies: true
+    verified: false
+    source: "TO VERIFY — conditions for the Swiss participation exemption at the Geneva Sàrl. Confirm with fiduciary."
+
+# -----------------------------------------------------------------------------
+# PERMITS  (Decreto-Lei 10/2024 — Simplex Urbanístico)
+# -----------------------------------------------------------------------------
+# The permit checker returns exactly one of: not_required | required |
+# uncertain. It never guesses. Scopes not listed here resolve to `uncertain`.
+permits:
+  regime: "Decreto-Lei 10/2024 (Simplex Urbanístico)"
+  # Scope keys map to a permit status. Confirmed with a Portuguese practitioner:
+  # small interior renovations do not require a permit; works affecting
+  # structure, façade, building envelope, or use classification do.
+  scope_rules:
+    interior_light:            not_required   # cosmetic interior, no structural/envelope change
+    interior_non_structural:   not_required   # non-load-bearing partitions, finishes, MEP within envelope
+    structural:                required        # load-bearing elements, foundations
+    facade:                    required        # façade alterations
+    envelope:                  required        # roof/exterior envelope
+    use_change:                required        # change of use classification
+    extension:                 required        # increase in footprint/volume
+  verified: true
+  source: "CLAUDE.md — confirmed with Portuguese practitioner under DL 10/2024. Re-confirm for any borderline scope."
+
+# -----------------------------------------------------------------------------
+# COMPARABLES adjustments (per-market, used by the comps module)
+# -----------------------------------------------------------------------------
+comps:
+  # Multiplicative adjustment applied to a comp's €/m² to bring it to the
+  # subject's basis. Positive factor = comp is superior, so its price is
+  # adjusted DOWN toward the subject (engine handles direction).
+  adjustments:
+    condition:
+      # €/m² multiplier by condition grade relative to "fair" baseline
+      ruin: 0.70
+      poor: 0.85
+      fair: 1.00
+      good: 1.12
+      renovated: 1.25
+    floor_per_level: 0.01          # +1% value per floor above ground (up to lift assumption)
+    lift_bonus: 0.05               # +5% if lift present (relevant for higher floors)
+    outdoor_bonus: 0.06            # +6% for meaningful outdoor space (terrace/garden)
+    staleness_per_month: 0.004     # discount per month since the observation date
+  # Asking prices are discounted toward realistic transaction levels.
+  asking_to_sold_discount: 0.06    # 6% haircut applied to LISTED (not sold) comps
+  verified: false
+  source: "TO VERIFY — comps adjustment factors and asking->sold discount are market-calibrated policy estimates. Refine from observed Setúbal/Braga transactions."

@@ -1,0 +1,68 @@
+# =============================================================================
+# BUSINESS RULES CONFIG  (country-agnostic policy: archetypes, hurdles,
+# deal scoring, sensitivity scenarios)
+# =============================================================================
+# These are deterministic policy parameters owned by the business, not the AI
+# layer (architectural rule #5). Historical deals are underwritten against the
+# assumptions version in force at the time (rule #6).
+
+version: "2026.1"
+
+# -----------------------------------------------------------------------------
+# PROJECT ARCHETYPES  (CLAUDE.md business rules)
+# -----------------------------------------------------------------------------
+# A deal is judged against the hurdle for its OWN archetype. Returns are
+# unleveraged and annualised. Never let default cycle drift below baseline —
+# optimistic cycle length is the most common way returns are overstated.
+archetypes:
+  substantial:
+    label: "Substantial renovation"
+    hurdle_annualised: 0.18          # ~18% target unleveraged annualised
+    baseline_cycle_months: 13        # typical full cycle
+    min_cycle_months: 13             # HARD FLOOR — never model below this by default
+    pipeline_share: [0.60, 0.70]
+  light:
+    label: "Light renovation"
+    hurdle_annualised: 0.12          # ~12%
+    baseline_cycle_months: 10
+    min_cycle_months: 10             # HARD FLOOR
+    pipeline_share: [0.30, 0.40]
+
+# The first pilot runs a compressed ~9-month cycle because properties are
+# pre-identified. This is an explicit OVERRIDE, not the default: a deal may set
+# cycle below the archetype floor only when flagged as a pilot override, and the
+# engine emits a warning when it does.
+pilot_override:
+  allowed: true
+  compressed_cycle_months: 9
+  warning: "Pilot override: cycle below archetype floor. Justified only for pre-identified pilot properties."
+
+# -----------------------------------------------------------------------------
+# DEAL SCORE  (0–100, deterministic — the AI layer never sets this)
+# -----------------------------------------------------------------------------
+# The score blends how far the deal clears its hurdle, its resilience in the
+# combined downside case, and its absolute profit on cost. Weights configurable.
+deal_score:
+  weights:
+    hurdle_headroom: 0.45      # annualised return vs archetype hurdle
+    downside_resilience: 0.35  # does it still clear hurdle in the combined downside case
+    profit_on_cost: 0.20       # absolute profit on cost
+  # Normalisation anchors: value at which each component scores 100.
+  anchors:
+    hurdle_headroom_full: 0.10       # +10pp above hurdle => full marks
+    profit_on_cost_full: 0.30        # 30% profit on cost => full marks
+
+# -----------------------------------------------------------------------------
+# SENSITIVITY SCENARIOS  (SPEC section 3)
+# -----------------------------------------------------------------------------
+# Every deal is automatically re-run under each scenario. The COMBINED downside
+# case is the number that matters.
+sensitivity:
+  exit_price_deltas:  [-0.05, -0.10, -0.15]
+  reno_cost_deltas:   [0.10, 0.20]
+  cycle_month_deltas: [2, 4]
+  combined_downside:
+    exit_price_delta: -0.10
+    reno_cost_delta:  0.15
+    cycle_month_delta: 3
+    label: "Combined downside (exit -10%, cost +15%, cycle +3mo)"

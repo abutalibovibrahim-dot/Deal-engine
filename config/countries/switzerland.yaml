@@ -1,0 +1,144 @@
+# =============================================================================
+# COUNTRY PROFILE — SWITZERLAND (Vaud / Geneva)
+# =============================================================================
+# Strategic target, five-year horizon. Modelled from day one so deals can be
+# compared, but almost every figure is TO VERIFY. Cantonal variation (Vaud vs
+# Geneva) is large — treat these as placeholders pending fiduciary confirmation.
+# =============================================================================
+
+country: Switzerland
+code: CH
+currency: CHF
+
+acquisition:
+  # Property transfer tax (droits de mutation) — cantonal, differs Vaud/Geneva.
+  imt:
+    type: percentage
+    rate: 0.033
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — cantonal transfer duty (droits de mutation), Vaud vs Geneva differ materially. Confirm per canton."
+  stamp_duty:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — cantonal stamp/registration treatment. Confirm."
+  notary_registration:
+    type: percentage
+    rate: 0.005
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — notary + land registry fees (often % of price in CH). Confirm."
+  legal_fees:
+    type: amount
+    amount: 3000
+    verified: false
+    source: "TO VERIFY — legal fees estimate."
+  spv_setup:
+    type: amount
+    amount: 5000
+    verified: false
+    source: "TO VERIFY — CH entity setup if applicable. Confirm structure with fiduciary."
+  buyer_agency_fee:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — buyer-side commission practice in CH."
+
+renovation:
+  architect_fees:
+    type: percentage_of_works
+    rate: 0.10
+    verified: false
+    source: "TO VERIFY — architect/technical fees share, CH. Confirm."
+  permit_fees:
+    type: amount
+    amount: 0
+    verified: false
+    source: "TO VERIFY — cantonal/communal permit fees. CH permitting is materially heavier than PT."
+  contingency:
+    type: percentage_of_works
+    rate: 0.12
+    verified: true
+    source: "Policy default 12% for CH works. Configurable."
+
+holding:
+  monthly:
+    utilities_insurance_condo:
+      type: amount
+      amount: 300
+      verified: false
+      source: "TO VERIFY — monthly holding utilities/insurance/charges, CH."
+    spv_admin:
+      type: amount
+      amount: 400
+      verified: false
+      source: "TO VERIFY — monthly admin, CH."
+  imi:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — cantonal property/wealth tax treatment during hold. Confirm."
+
+exit:
+  sale_agency_commission:
+    type: percentage
+    rate: 0.03
+    base: gross_sale_price
+    verified: false
+    source: "TO VERIFY — CH sale commission (typically lower % than PT)."
+  legal_notary_sale:
+    type: amount
+    amount: 2500
+    verified: false
+    source: "TO VERIFY — legal/notary on sale, CH."
+  corporate_tax:
+    irc_base_rate: 0.14
+    reduced_rate: 0.14
+    reduced_rate_threshold: 0
+    municipal_derrama: 0.0
+    verified: false
+    source: "TO VERIFY — combined effective corporate tax (federal+cantonal+communal), Vaud vs Geneva differ. Confirm. Note: real estate gains may fall under a separate cantonal property-gains tax regime, not ordinary corporate tax."
+
+upstream:
+  dividend_withholding:
+    type: percentage
+    rate: 0.0
+    verified: false
+    source: "TO VERIFY — intra-CH / to-Sàrl distribution treatment. Confirm with fiduciary."
+  swiss_participation_exemption:
+    applies: true
+    verified: false
+    source: "TO VERIFY — participation exemption conditions."
+
+permits:
+  regime: "Cantonal (Vaud / Geneva) — heavier than PT; confirm per project"
+  scope_rules:
+    interior_light:            uncertain
+    interior_non_structural:   uncertain
+    structural:                required
+    facade:                    required
+    envelope:                  required
+    use_change:                required
+    extension:                 required
+  verified: false
+  source: "TO VERIFY — CH permitting is cantonal/communal and generally stricter. Most scopes default to uncertain pending local confirmation."
+
+comps:
+  adjustments:
+    condition:
+      ruin: 0.70
+      poor: 0.85
+      fair: 1.00
+      good: 1.12
+      renovated: 1.25
+    floor_per_level: 0.015
+    lift_bonus: 0.06
+    outdoor_bonus: 0.08
+    staleness_per_month: 0.003
+  asking_to_sold_discount: 0.04
+  verified: false
+  source: "TO VERIFY — CH comps adjustments are placeholders."

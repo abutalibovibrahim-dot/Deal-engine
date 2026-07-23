@@ -1,0 +1,144 @@
+# =============================================================================
+# COUNTRY PROFILE — SPAIN (Valencia / Málaga)  — watchlist / radar comparison
+# =============================================================================
+# On the radar universe for comparison against Portugal. Underwriting figures
+# are placeholders — every rate is TO VERIFY. ITP (transfer tax) is regional
+# (Comunidad Autónoma), so Valencia and Málaga/Andalucía differ.
+# =============================================================================
+
+country: Spain
+code: ES
+currency: EUR
+
+acquisition:
+  # ITP — Impuesto sobre Transmisiones Patrimoniales (regional, on resale homes).
+  imt:
+    type: percentage
+    rate: 0.08
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — ITP is regional (Valencia ~10%, Andalucía ~7%). Set per target region. Note: new-build would be IVA+AJD instead."
+  stamp_duty:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — AJD (stamp) applies to new-build/mortgage deeds, not typical ITP resale. Confirm case."
+  notary_registration:
+    type: amount
+    amount: 1500
+    verified: false
+    source: "TO VERIFY — notary + Registro de la Propiedad. Confirm."
+  legal_fees:
+    type: percentage
+    rate: 0.01
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — legal fees estimate."
+  spv_setup:
+    type: amount
+    amount: 3000
+    verified: false
+    source: "TO VERIFY — SL incorporation/setup if used. Confirm structure."
+  buyer_agency_fee:
+    type: percentage
+    rate: 0.0
+    base: purchase_price
+    verified: true
+    source: "Policy: seller pays agency by default. Configurable."
+
+renovation:
+  architect_fees:
+    type: percentage_of_works
+    rate: 0.08
+    verified: false
+    source: "TO VERIFY — architect/technical fees share."
+  permit_fees:
+    type: amount
+    amount: 0
+    verified: false
+    source: "TO VERIFY — licencia de obras fees (ICIO + tasa). Confirm municipality."
+  contingency:
+    type: percentage_of_works
+    rate: 0.10
+    verified: true
+    source: "Policy default 10%. Configurable."
+
+holding:
+  monthly:
+    utilities_insurance_condo:
+      type: amount
+      amount: 160
+      verified: false
+      source: "TO VERIFY — monthly utilities/insurance/comunidad."
+    spv_admin:
+      type: amount
+      amount: 200
+      verified: false
+      source: "TO VERIFY — monthly admin."
+  imi:
+    type: percentage
+    rate: 0.006
+    base: purchase_price
+    verified: false
+    source: "TO VERIFY — IBI annual rate (municipal), on cadastral value not price. Confirm."
+
+exit:
+  sale_agency_commission:
+    type: percentage
+    rate: 0.05
+    base: gross_sale_price
+    verified: false
+    source: "TO VERIFY — sale commission + IVA. Confirm."
+  legal_notary_sale:
+    type: amount
+    amount: 1200
+    verified: false
+    source: "TO VERIFY — legal/notary on sale."
+  corporate_tax:
+    irc_base_rate: 0.25
+    reduced_rate: 0.15
+    reduced_rate_threshold: 0
+    municipal_derrama: 0.0
+    verified: false
+    source: "TO VERIFY — Impuesto sobre Sociedades base 25%, reduced 15% for new entities' first profitable years. Confirm eligibility."
+
+upstream:
+  dividend_withholding:
+    type: percentage
+    rate: 0.0
+    verified: false
+    source: "TO VERIFY — ES->CH dividend withholding under treaty / EU parent-subsidiary. Confirm."
+  swiss_participation_exemption:
+    applies: true
+    verified: false
+    source: "TO VERIFY — participation exemption conditions."
+
+permits:
+  regime: "Municipal licencia de obras (Spain) — confirm per municipality"
+  scope_rules:
+    interior_light:            uncertain
+    interior_non_structural:   uncertain
+    structural:                required
+    facade:                    required
+    envelope:                  required
+    use_change:                required
+    extension:                 required
+  verified: false
+  source: "TO VERIFY — Spanish permitting is municipal; obra menor vs mayor distinction varies. Default uncertain."
+
+comps:
+  adjustments:
+    condition:
+      ruin: 0.70
+      poor: 0.85
+      fair: 1.00
+      good: 1.12
+      renovated: 1.25
+    floor_per_level: 0.01
+    lift_bonus: 0.05
+    outdoor_bonus: 0.06
+    staleness_per_month: 0.004
+  asking_to_sold_discount: 0.07
+  verified: false
+  source: "TO VERIFY — ES comps adjustments are placeholders."
